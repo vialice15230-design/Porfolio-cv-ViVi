@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đỗ Thị Tường Vi - Portfolio Thiết Kế Đồ Họa</title>
+    
+    <!-- Cấu hình Font chữ: Sử dụng Be Vietnam Pro cho tiếng Việt hiển thị hoàn hảo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+    
+    <!-- Tích hợp Tailwind CSS để style nhanh chóng trực tiếp trên HTML -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icon từ Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Thư viện Canvas Confetti & AOS (Animate On Scroll) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Cấu hình màu sắc tùy chỉnh và các lớp CSS cơ bản -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bg-soft': '#FDFBF7',
+                        'pastel-lavender': '#E6E6FA',
+                        'pastel-blue': '#D4E6F1',
+                        'pastel-pink': '#FADBD8',
+                        'text-dark': '#1A1A1A',
+                        'text-navy': '#0F172A',
+                        'heading-plum': '#4A235A',
+                        'heading-blue': '#154360',
+                    },
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    },
+                    lineHeight: {
+                        'vietnamese': '1.45',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        *, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {
+            font-family: 'Be Vietnam Pro', sans-serif !important;
+        }
+
+        body {
+            background-color: theme('colors.bg-soft');
+            color: theme('colors.text-dark');
+            line-height: theme('lineHeight.vietnamese');
+            overflow-x: hidden;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(74, 35, 90, 0.08);
+        }
+
+        .project-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .project-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 20px 40px -15px rgba(74, 35, 90, 0.15);
+        }
+
+        /* Hiệu ứng nền động (Aurora / Floating Glows) */
+        @keyframes float-slow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -40px) scale(1.1); }
+        }
+        @keyframes float-reverse {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 30px) scale(0.95); }
+        }
+        .animate-float-1 {
+            animation: float-slow 12s ease-in-out infinite;
+        }
+        .animate-float-2 {
+            animation: float-reverse 15s ease-in-out infinite;
+        }
+
+        /* Hiệu ứng chữ gradient lấp lánh */
+        .gradient-text {
+            background: linear-gradient(135deg, #4A235A 0%, #154360 50%, #8E44AD 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 6s linear infinite;
+        }
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        /* Hiệu ứng xuất hiện mượt mà */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4E6F1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4A235A;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pastel-pink selection:text-text-dark font-sans bg-bg-soft text-text-dark relative">
+
+    <!-- Phần tử trang trí nền động hoành tráng -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-pastel-lavender/50 blur-[120px] animate-float-1"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-pastel-blue/40 blur-[140px] animate-float-2"></div>
+        <div class="absolute top-[35%] right-[5%] w-[35%] h-[35%] rounded-full bg-pastel-pink/40 blur-[100px] animate-float-1"></div>
+        <!-- Canvas tương tác hạt lấp lánh -->
+        <canvas id="particleCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-40"></canvas>
+    </div>
+
+    <!-- Thanh Navigation Glassmorphism -->
+    <nav class="fixed w-full z-50 glass-effect border-b border-white/50 transition-all duration-300 py-4 px-6 md:px-12 flex justify-between items-center shadow-sm">
+        <a href="#" class="text-xl font-bold tracking-wider text-heading-plum uppercase flex items-center gap-2 group">
+            <span class="w-8 h-8 rounded-full bg-heading-plum text-white flex items-center justify-center text-sm font-extrabold group-hover:rotate-180 transition-transform duration-500 shadow-md">VI</span>
+            <span>Vi Vi</span>
+        </a>
+        <div class="hidden md:flex space-x-8 text-sm font-medium text-text-navy">
+            <a href="#hero" class="hover:text-heading-plum transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-heading-plum hover:after:w-full after:transition-all">Giới thiệu</a>
+            <a href="#portfolio" class="hover:text-heading-plum transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-heading-plum hover:after:w-full after:transition-all">Dự án</a>
+            <a href="#gallery" class="hover:text-heading-plum transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-heading-plum hover:after:w-full after:transition-all">Bộ sưu tập</a>
+            <a href="#contact" class="hover:text-heading-plum transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-heading-plum hover:after:w-full after:transition-all">Liên hệ</a>
+        </div>
+        <button onclick="triggerConfetti()" class="hidden md:flex items-center gap-2 px-4 py-2 bg-pastel-lavender/60 hover:bg-heading-plum hover:text-white text-heading-plum rounded-full text-xs font-bold transition-all shadow-sm cursor-pointer">
+            <i class="ph-fill ph-sparkle text-base"></i> Thả tim tương tác
+        </button>
+        <button class="md:hidden text-text-navy focus:outline-none">
+            <i class="ph ph-list text-2xl"></i>
+        </button>
+    </nav>
+
+    <main class="pt-24 pb-12 px-6 md:px-12 max-w-7xl mx-auto">
+        
+        <!-- Phần Giới thiệu (Hero) -->
+        <section id="hero" class="min-h-[85vh] flex flex-col-reverse md:flex-row items-center justify-center gap-12 py-12 relative reveal">
+            <div class="w-full md:w-3/5 space-y-6 flex flex-col justify-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pastel-lavender/60 text-heading-plum text-sm font-semibold border border-pastel-lavender shadow-sm self-start animate-bounce">
+                    <i class="ph-fill ph-shooting-star text-base"></i> Chào mừng đến với không gian sáng tạo đỉnh cao
+                </div>
+                
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-extrabold text-heading-plum leading-tight">
+                    Đỗ Thị <br/> <span class="gradient-text">Tường Vi</span>
+                </h1>
+                
+                <h2 class="text-xl md:text-2xl font-semibold text-text-navy uppercase tracking-wide border-l-4 border-pastel-pink pl-4 bg-gradient-to-r from-pastel-pink/20 to-transparent py-2 rounded-r-xl">
+                    Graphic Design Intern
+                </h2>
+                
+                <p class="text-base md:text-lg text-text-dark leading-vietnamese max-w-2xl mt-4 text-justify">
+                    Định hướng phát triển trong lĩnh vực Thiết kế Đồ họa, với thế mạnh về phát triển ý tưởng, hình ảnh và kể chuyện bằng thị giác. Có kinh nghiệm thực hiện Branding, Packaging, Concept Art, Storyboard và Animation qua các dự án học tập và thực tế. Mục tiêu là tích lũy kinh nghiệm trong môi trường chuyên nghiệp, nâng cao năng lực triển khai và phát triển chuyên môn trong thiết kế.
+                </p>
+                
+                <div class="flex flex-wrap gap-4 mt-8">
+                    <a href="#portfolio" class="px-8 py-3.5 bg-gradient-to-r from-heading-plum to-heading-blue text-white rounded-xl font-medium hover:opacity-95 transition-all shadow-xl shadow-heading-plum/25 flex items-center gap-2 transform hover:-translate-y-0.5">
+                        <i class="ph ph-folder-open text-lg"></i> Xem Dự Án
+                    </a>
+                    <a href="#contact" class="px-8 py-3.5 bg-white/90 backdrop-blur-md text-heading-plum border border-pastel-lavender rounded-xl font-medium hover:bg-pastel-lavender/40 transition-all flex items-center gap-2 shadow-sm transform hover:-translate-y-0.5">
+                        <i class="ph ph-envelope-simple text-lg"></i> Liên Hệ Ngay
+                    </a>
+                </div>
+            </div>
+            
+            <div class="w-full md:w-2/5 flex justify-center relative">
+                <div class="absolute inset-0 bg-gradient-to-tr from-pastel-pink via-pastel-lavender to-pastel-blue rounded-3xl transform rotate-3 scale-105 -z-10 opacity-80 filter blur-sm"></div>
+                <div class="absolute inset-0 border-2 border-dashed border-heading-plum/40 rounded-3xl transform -rotate-2 scale-105 -z-10"></div>
+                <img src="avater.png" alt="Đỗ Thị Tường Vi" class="w-full max-w-md h-auto rounded-3xl object-cover shadow-2xl border-4 border-white aspect-[3/4] transform hover:scale-[1.02] transition-transform duration-500" />
+                <div class="absolute -bottom-6 -left-6 glass-effect p-4 rounded-2xl shadow-xl flex items-center gap-3 border border-white animate-pulse">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-pastel-pink to-pastel-lavender flex items-center justify-center text-heading-plum shadow-inner">
+                        <i class="ph-fill ph-palette text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-text-navy font-bold uppercase tracking-wide">Đam mê tuyệt đối</p>
+                        <p class="text-sm font-extrabold text-heading-plum">Thiết kế Sáng tạo</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHẦN 4 DỰ ÁN TIÊU BIỂU -->
+        <section id="portfolio" class="py-20 scroll-mt-20 reveal">
+            <div class="text-center space-y-4 mb-16">
+                <span class="inline-block px-4 py-1 rounded-full bg-pastel-blue/50 text-heading-blue text-xs font-bold uppercase tracking-widest border border-pastel-blue">Thực chiến & Học tập</span>
+                <h2 class="text-3xl md:text-5xl font-extrabold text-heading-blue relative inline-block">
+                    Dự Án Tiêu Biểu
+                    <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 w-20 h-1.5 bg-gradient-to-r from-pastel-pink to-heading-plum rounded-full"></span>
+                </h2>
+                <p class="text-text-dark max-w-2xl mx-auto mt-4 text-sm md:text-base">Tổng hợp các dự án thiết kế đồ họa, hoạt hình, phim ngắn và bao bì sản phẩm được đầu tư công phu.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+                
+                <!-- Dự án 1: Phim Ngắn CTRL+Z -->
+                <div class="project-card bg-white rounded-3xl overflow-hidden border border-pastel-lavender/80 shadow-lg flex flex-col group">
+                    <div class="relative overflow-hidden aspect-video bg-gray-100">
+                        <img src="{80A41CB2-8D42-4A8B-B713-CA6F389033B1}.png" alt="CTRL+Z" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold text-heading-plum shadow-md flex items-center gap-1.5">
+                            <i class="ph-fill ph-film-slate text-sm"></i> Phim Ngắn / Storyboard
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-gray-500 mb-3 font-semibold">
+                                <span class="flex items-center gap-1"><i class="ph ph-calendar-blank text-heading-plum text-sm"></i> 07/2026 – 08/2026</span>
+                                <span class="px-2.5 py-1 rounded-md bg-pastel-lavender/50 text-heading-blue font-bold">Storyboard Artist & VFX</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-heading-plum mb-3 group-hover:text-heading-blue transition-colors">Dự án Phim Ngắn “CTRL+Z”</h3>
+                            <p class="text-text-dark text-sm leading-relaxed line-clamp-3 mb-6">
+                                Chuyển hóa kịch bản thành storyboard và định hướng hình ảnh, thực hiện kỹ xảo hậu kỳ, xử lý hiệu ứng hình ảnh (VFX) và hoàn thiện phần Intro/Outro đặc sắc cho phim ngắn.
+                            </p>
+                        </div>
+                        <button onclick="openProjectModal('ctrlz')" class="w-full py-3.5 bg-pastel-lavender/40 hover:bg-gradient-to-r hover:from-heading-plum hover:to-heading-blue hover:text-white text-heading-plum rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                            <i class="ph ph-eye text-base"></i> Xem Chi Tiết Dự Án & Video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dự án 2: Phim Hoạt Hình -->
+                <div class="project-card bg-white rounded-3xl overflow-hidden border border-pastel-lavender/80 shadow-lg flex flex-col group">
+                    <div class="relative overflow-hidden aspect-video bg-gray-100">
+                        <img src="0618(2)-Cover.jpg" alt="Animation" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold text-heading-plum shadow-md flex items-center gap-1.5">
+                            <i class="ph-fill ph-video text-sm"></i> Hoạt hình 2D / Concept Art
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-gray-500 mb-3 font-semibold">
+                                <span class="flex items-center gap-1"><i class="ph ph-calendar-blank text-heading-plum text-sm"></i> 05/2026 – 06/2026</span>
+                                <span class="px-2.5 py-1 rounded-md bg-pastel-lavender/50 text-heading-blue font-bold">Concept Artist & Animator</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-heading-plum mb-3 group-hover:text-heading-blue transition-colors">Phim Hoạt Hình “DRAW YOUR IMAGINATION”</h3>
+                            <p class="text-text-dark text-sm leading-relaxed line-clamp-3 mb-6">
+                                Nghiên cứu phát triển hệ thống concept hình ảnh độc bản, xây dựng storyboard chi tiết, thiết kế bối cảnh, nhân vật và trực tiếp diễn hoạt (animation) chuyển động.
+                            </p>
+                        </div>
+                        <button onclick="openProjectModal('animation')" class="w-full py-3.5 bg-pastel-lavender/40 hover:bg-gradient-to-r hover:from-heading-plum hover:to-heading-blue hover:text-white text-heading-plum rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                            <i class="ph ph-eye text-base"></i> Xem Chi Tiết Dự Án & Video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dự án 3: Thương Hiệu Mứt Tết An Cội -->
+                <div class="project-card bg-white rounded-3xl overflow-hidden border border-pastel-lavender/80 shadow-lg flex flex-col group">
+                    <div class="relative overflow-hidden aspect-video bg-gray-100">
+                        <img src="{CE364608-CEDC-4FC5-9553-3A85A47C8B11}.png" alt="Packaging" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold text-heading-plum shadow-md flex items-center gap-1.5">
+                            <i class="ph-fill ph-package text-sm"></i> Packaging Design
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-gray-500 mb-3 font-semibold">
+                                <span class="flex items-center gap-1"><i class="ph ph-calendar-blank text-heading-plum text-sm"></i> 11/2025 – 12/2025</span>
+                                <span class="px-2.5 py-1 rounded-md bg-pastel-lavender/50 text-heading-blue font-bold">Branding & Artwork Design</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-heading-plum mb-3 group-hover:text-heading-blue transition-colors">Thương Hiệu “MỨT TẾT AN CỘI”</h3>
+                            <p class="text-text-dark text-sm leading-relaxed line-clamp-3 mb-6">
+                                Xây dựng artwork, họa tiết mang đậm hồn Tết truyền thống kết hợp nét hiện đại. Thiết kế tem nhãn hũ, hộp quà và tham gia gia công kiểm tra thành phẩm thực tế.
+                            </p>
+                        </div>
+                        <button onclick="openProjectModal('ancoi')" class="w-full py-3.5 bg-pastel-lavender/40 hover:bg-gradient-to-r hover:from-heading-plum hover:to-heading-blue hover:text-white text-heading-plum rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                            <i class="ph ph-eye text-base"></i> Xem Chi Tiết Dự Án & Bộ Sưu Tập
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dự án 4: Logo Design thương hiệu KT Bakery -->
+                <div class="project-card bg-white rounded-3xl overflow-hidden border border-pastel-lavender/80 shadow-lg flex flex-col group">
+                    <div class="relative overflow-hidden aspect-video bg-gray-100">
+                        <img src="c746ba3b-c1df-48e5-9f51-af24bed196df.jpg" alt="KT Bakery" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold text-heading-plum shadow-md flex items-center gap-1.5">
+                            <i class="ph-fill ph-crown text-sm"></i> Logo Design
+                        </div>
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-gray-500 mb-3 font-semibold">
+                                <span class="flex items-center gap-1"><i class="ph ph-calendar-blank text-heading-plum text-sm"></i> 04/2024 – 05/2024</span>
+                                <span class="px-2.5 py-1 rounded-md bg-pastel-lavender/50 text-heading-blue font-bold">Logo Designer</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-heading-plum mb-3 group-hover:text-heading-blue transition-colors">Logo Design thương hiệu KT Bakery</h3>
+                            <p class="text-text-dark text-sm leading-relaxed line-clamp-3 mb-6">
+                                Nghiên cứu thị trường, phác thảo và hoàn thiện Logo, giúp tiệm bánh tăng trưởng ấn tượng.
+                            </p>
+                        </div>
+                        <button onclick="openProjectModal('ktbakery')" class="w-full py-3.5 bg-pastel-lavender/40 hover:bg-gradient-to-r hover:from-heading-plum hover:to-heading-blue hover:text-white text-heading-plum rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                            <i class="ph ph-eye text-base"></i> Xem Chi Tiết Dự Án & Bộ Sưu Tập
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PHẦN BỘ SƯU TẬP (Artwork, Logo, Nhiếp ảnh, Bao bì, Poster & Khác) -->
+        <section id="gallery" class="py-20 scroll-mt-20 reveal">
+            <div class="text-center space-y-4 mb-14">
+                <span class="inline-block px-4 py-1 rounded-full bg-pastel-pink/50 text-heading-plum text-xs font-bold uppercase tracking-widest border border-pastel-pink">Không gian trưng bày</span>
+                <h2 class="text-3xl md:text-5xl font-extrabold text-heading-blue relative inline-block">
+                    Bộ Sưu Tập Tác Phẩm Sáng Tạo
+                    <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 w-20 h-1.5 bg-gradient-to-r from-pastel-lavender to-heading-plum rounded-full"></span>
+                </h2>
+                <p class="text-text-dark max-w-2xl mx-auto mt-4 text-sm md:text-base">Khám phá toàn bộ các artwork tự vẽ, logo thương hiệu, ảnh chụp nhiếp ảnh, bao bì, poster và ấn phẩm đồ họa.</p>
+            </div>
+
+            <!-- Tabs Bộ sưu tập -->
+            <div class="flex flex-wrap justify-center gap-2 md:gap-3 mb-12" id="galleryTabs">
+                <button onclick="filterGallery('all')" class="gallery-tab-btn active px-6 py-2.5 rounded-full text-sm font-bold bg-heading-plum text-white transition-all shadow-md cursor-pointer transform hover:scale-105">Tất cả tác phẩm</button>
+                <button onclick="filterGallery('artwork')" class="gallery-tab-btn px-6 py-2.5 rounded-full text-sm font-bold bg-white text-text-navy border border-pastel-lavender hover:bg-pastel-lavender/30 transition-all shadow-sm cursor-pointer transform hover:scale-105">Digital Art  (8)</button>
+                <button onclick="filterGallery('logo')" class="gallery-tab-btn px-6 py-2.5 rounded-full text-sm font-bold bg-white text-text-navy border border-pastel-lavender hover:bg-pastel-lavender/30 transition-all shadow-sm cursor-pointer transform hover:scale-105">Logo và Ấn phẩm văn phòng (6)</button>
+                <button onclick="filterGallery('packaging')" class="gallery-tab-btn px-6 py-2.5 rounded-full text-sm font-bold bg-white text-text-navy border border-pastel-lavender hover:bg-pastel-lavender/30 transition-all shadow-sm cursor-pointer transform hover:scale-105">Thiết kế bao bì (4)</button>
+                <button onclick="filterGallery('poster')" class="gallery-tab-btn px-6 py-2.5 rounded-full text-sm font-bold bg-white text-text-navy border border-pastel-lavender hover:bg-pastel-lavender/30 transition-all shadow-sm cursor-pointer transform hover:scale-105">Poster & Khác (17)</button>
+            </div>
+
+            <!-- Grid Tác Phẩm -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid">
+                
+                <!-- Artwork items -->
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="artwork" onclick="openLightbox(this.querySelector('img').src, 'ibisPaint X', 'CỔ LIÊN - Khắc họa dòng máu anh hùng dân tộc qua tiếng trống đồng cuộn sóng vĩ đại ở hậu cảnh. Nhưng linh hồn của non sông ấy lại được giữ gìn bằng thần thái an nhiên và nét đẹp thướt tha, mềm mại như đóa hoa sen của người phụ nữ Việt.')">
+                    <img src="DOTHITUONGVI LAB7 VA ASM2.jpg" alt="Artwork 1" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">ibisPaint X</span>
+                        <h4 class="text-xl font-bold">Cổ Liên</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="artwork" onclick="openLightbox(this.querySelector('img').src, 'ibisPaint X', 'Vun Đắp Đam Mê - Bài dự thi cuộc thi thiết kế 15 năm FPT POLYTECHIC-Top10')">
+                    <img src="DOTHITUONGVI-PS46899-ASM2.jpg" alt="Artwork 2" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">ibisPaint X</span>
+                        <h4 class="text-xl font-bold">Vun Đắp Đam Mê</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="artwork" onclick="openLightbox(this.querySelector('img').src, 'Illustrator', 'Nghệ thuật chữ - 01')">
+                    <img src="Untitled-4-02.png" alt="Illustrator" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">Illustrator</span>
+                        <h4 class="text-xl font-bold">Nghệ thuật chữ - 01</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="artwork" onclick="openLightbox(this.querySelector('img').src, 'Illustrator', 'Nghệ thuật chữ - 02')">
+                    <img src="Untitled-4-05.png" alt="Artwork 4" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">Illustrator</span>
+                        <h4 class="text-xl font-bold">Nghệ thuật chữ - 02</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="artwork" onclick="openLightbox(this.querySelector('img').src, 'Illustrator', 'Nghệ thuật chữ - 03')">
+                    <img src="Untitled-4-06.png" alt="Artwork 5" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">Illustrator</span>
+                        <h4 class="text-xl font-bold">Nghệ thuật chữ - 03</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="artwork" onclick="openLightbox(this.querySelector('img').src, 'ibisPaint X', 'Bồng bềnh  - Artwork')">
+                    <img src="image_73a51bef.png" alt="Artwork 6" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">ibisPaint X</span>
+                        <h4 class="text-xl font-bold">Bồng bềnh</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="artwork" onclick="openLightbox(this.querySelector('img').src, 'Illustrator', 'Non nước hữu ')">
+                    <img src="6ac77997-16ab-42a2-8207-5771e48f11a6.jpg" alt="Artwork 7" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">ibisPaint X</span>
+                        <h4 class="text-xl font-bold">Non nước hữu</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="artwork" onclick="openLightbox(this.querySelector('img').src, 'Illustrator + ibisPaint X', 'Bìa  - NOTES FROM BENEATH - Ký ức ngàn năm từ lòng biển tối nơi loài người chưa từng chạm tới, cho đến những lồng kính chật hẹp thời hiện đại. Một hành trình tĩnh lặng của loài sứa, nhưng chứa đựng những bài học thức tỉnh về tự do và những giới hạn vô hình của thế giới.')">
+                    <img src="Đỗ Thị Tường Vi_lap3_PS46899_BC.png" alt="Artwork 8" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">Illustrator</span>
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">ibisPaint X</span>
+                        <h4 class="text-xl font-bold">NOTES FROM BENEATH</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <!-- Logo items -->
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="logo" onclick="openLightbox(this.querySelector('img').src, 'Logo đã làm', 'Logo Fishpress - Nhận diện thương hiệu caffee')">
+                    <img src="lab4 VA ASM1 BC PS46899 Đỗ Thị Tường Vi 2.png" alt="Logo 1" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Logo đã làm</span>
+                        <h4 class="text-xl font-bold">Logo Fishpress</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="logo" onclick="openLightbox(this.querySelector('img').src, 'Logo đã làm', 'Logo The  Fishpress - Nhận diện thương hiệu caffee')">
+                    <img src="lab4 BC 2.png" alt="Logo 2" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Logo đã làm</span>
+                        <h4 class="text-xl font-bold">Logo The  Fishpress</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="logo" onclick="openLightbox(this.querySelector('img').src, 'Logo đã làm', 'Logo Mơ và Màu - Nhận diện Thương hiệu cá nhân')">
+                    <img src="lab4 _Bố cục.png" alt="Logo 3" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Logo đã làm</span>
+                        <h4 class="text-xl font-bold">Logo Mơ và Màu</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="logo" onclick="openLightbox(this.querySelector('img').src, 'Logo đã làm', 'Ấn phẩm văn phòng 01 - Nhận diện thương hiệu An Cội')">
+                    <img src="APVP [Recovered]-01.jpg" alt="Logo 2" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Logo đã làm</span>
+                        <h4 class="text-xl font-bold">Ấn phẩm văn phòng 01</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="logo" onclick="openLightbox(this.querySelector('img').src, 'Logo đã làm', 'Ấn phẩm văn phòng 02 - Nhận diện thương hiệu Solmé')">
+                    <img src="apvv.png" alt="Logo 2" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Logo đã làm</span>
+                        <h4 class="text-xl font-bold">Ấn phẩm văn phòng 02</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="logo" onclick="openLightbox(this.querySelector('img').src, 'Logo đã làm', 'Ấn phẩm văn phòng 03 - Nhận diện thương hiệu caffee Fishpress')">
+                    <img src="PS46899_DOTHITUONGVI_ASM1.png" alt="Logo 2" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Logo đã làm</span>
+                        <h4 class="text-xl font-bold">Ấn phẩm văn phòng 03</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <!-- Packaging items (10 ảnh) -->
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="packaging" onclick="openLightbox(this.querySelector('img').src, 'Thiết kế bao bì', 'Bao bì sữa tắm Dove - sản phẩm chỉ mang tính chất học thuật')">
+                    <img src="Đỗ Thị Tường Vi PS46899 BB Lab2..png" alt="Packaging 1" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">Thiết kế bao bì</span>
+                        <h4 class="text-xl font-bold">Sữa tắm Dove</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="packaging" onclick="openLightbox(this.querySelector('img').src, 'Thiết kế bao bì', 'Bao bì Hũ sữa chua - sản phẩm chỉ mang tính chất học thuật')">
+                    <img src="Đỗ Thị Tường Vi PS46899 BB Lab5.png" alt="Packaging 2" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">Thiết kế bao bì</span>
+                        <h4 class="text-xl font-bold">Bao bì Hũ sữa chua</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="packaging" onclick="openLightbox(this.querySelector('img').src, 'Thiết kế bao bì', 'Sữa tươi vị cam THtrue Juice milk 1L- 01 - sản phẩm chỉ mang tính chất học thuật')">
+                    <img src="sdgfd.png" alt="Packaging 3" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">Thiết kế bao bì</span>
+                        <h4 class="text-xl font-bold">Sữa tươi vị cam THtrue Juice milk 1L -01</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="packaging" onclick="openLightbox(this.querySelector('img').src, 'Thiết kế bao bì', 'Sữa tươi vị cam THtrue Juice milk 1L- 02 - sản phẩm chỉ mang tính chất học thuật')">
+                    <img src="untitle.png" alt="Packaging 4" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-pink font-extrabold mb-1">Thiết kế bao bì</span>
+                        <h4 class="text-xl font-bold">Sữa tươi vị cam THtrue Juice milk 1L -02</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <!-- Poster items (10 ảnh) -->
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Poster Thương Hiệu GABAES - Thiết kế poster bán hàng')">
+                    <img src="posterytst2.png" alt="Poster 1" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Poster Thương Hiệu GABAES”</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Poster sản phẩm thương hiệu An Cội ')">
+                    <img src="poster thương hiệu.png" alt="Poster 2" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Poster thương hiệu An Cội</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Poster mỹ phẩm Mutesen 01 - Sản phẩm chỉ mang tính chất học thuật.')">
+                    <img src="ưqe.png" alt="Poster 3" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Poster mỹ phẩm Mutesen 01</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Poster mỹ phẩm Mutesen 02 - Sản phẩm chỉ mang tính chất học thuật.')">
+                    <img src="DOTHITUONGVIPS46899LAB7.png" alt="Poster 4" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Poster mỹ phẩm Mutesen 02</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Poster phim One Piece - Sản phẩm chỉ mang tính chất học thuật.')">
+                    <img src="Đỗ Thị Tường Vi _ Lap1 _ PS46899.png" alt="Poster 5" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Poster phim One Piece</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế bìa tạp chí Người đẹp - Sản phẩm chỉ mang tính chất học thuật.')">
+                    <img src="LAB7 NTC DOTHITUONGVI PS46899.png" alt="Poster 7" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Tạp chí Người đẹp</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế tạp chí Dược sư tự sự Magazine - Sản phẩm chỉ mang tính chất học thuật')">
+                    <img src="Untitled-3-01.png" alt="Poster 8" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Tạp chí Dược sư tự sự Magazine</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Catalogue Sản phẩm - Duality vẻ đẹp song hành.')">
+                    <img src="itdhfu.png" alt="Poster 9" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Catalogue dòng sản phẩm Duality vẻ đẹp song hành</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Gif Voucher  - Thương Hiệu An Cội')">
+                    <img src="đsádxf.png" alt="Poster 9" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Gif Voucher thương Hiệu An Cội</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Brochure - Thương hiệu LE FRUIT - Sản phẩm chỉ mang tính chất học thuật')">
+                    <img src="ádsdfsdfcsdcfdcd.png" alt="Poster 10" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Brochure thương hiệu LE FRUIT</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Event Photo Backdrop - Ra mắt dòng sản phẩm Duality vẻ đẹp song hành - Thương hiệu Solmé')">
+                    <img src="1765503596611_59112553500365095_g7037389313660078940_fc85f783d9ac26f139a53b0914793124.jpg" alt="Poster 10" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Event Photo Backdrop thương hiệu Solmé</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Main Stage - Ra mắt dòng sản phẩm Duality vẻ đẹp song hành - Thương hiệu Solmé')">
+                    <img src="sfcdffscdfs.png" alt="Poster 10" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Main Stage thương hiệu Solmé</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế Window Display')">
+                    <img src="1776136843005_59112553500365095_g7324210014685282897_5c593c1c6af24eced401e07dbf8353d8.jpg" alt="Poster 10" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Thiết kế Window Display thương hiệu GABAES</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Thiết kế bìa tạp chí Cool.')">
+                    <img src="lab5 ktna.png" alt="Poster 6" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Tạp chí Cool.</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'Ảnh chân dung Studio (Studio Portrait) - Chụp ảnh + tạo dáng cho mẫu - Môn Nhiếp ảnh nghệ thuật')">
+                    <img src="image_aa917c6e.png" alt="Poster 10" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Ảnh chân dung Studio (Studio Portrait)</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item overflow-hidden rounded-3xl bg-white border border-pastel-lavender shadow-md group relative aspect-square transform transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer" data-category="poster" onclick="openLightbox(this.querySelector('img').src, 'Poster & Khác', 'ẢẢnh chân dung Studio (Studio Portrait) - Chụp ảnh + tạo dáng cho mẫu - Môn Nhiếp ảnh nghệ thuật')">
+                    <img src="áe3wq.png" alt="Poster 10" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 text-white">
+                        <span class="text-xs uppercase tracking-wider text-pastel-blue font-extrabold mb-1">Poster & Khác</span>
+                        <h4 class="text-xl font-bold">Ảnh chân dung Studio (Studio Portrait)</h4>
+                        <p class="text-xs text-gray-200 mt-1 flex items-center gap-1"><i class="ph ph-magnifying-glass-plus"></i> Nhấn để phóng to ảnh</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal hiển thị chi tiết dự án -->
+    <div id="projectModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 p-4">
+        <div id="modalContentContainer" class="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl transform scale-95 transition-transform duration-300 border border-gray-100">
+            <!-- Nội dung chi tiết được điền động qua JS -->
+        </div>
+    </div>
+
+    <!-- Modal Lightbox Phóng To Ảnh Bộ Sưu Tập -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-lg opacity-0 pointer-events-none transition-all duration-300 p-4" onclick="closeLightbox()">
+        <div class="relative max-w-5xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="absolute -top-12 right-0 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer text-xl">
+                <i class="ph ph-x"></i>
+            </button>
+            <img id="lightboxImg" src="" alt="Lightbox Preview" class="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border-2 border-white/20">
+            <div class="mt-4 text-center text-white">
+                <span id="lightboxCategory" class="px-3 py-1 rounded-full bg-pastel-lavender/30 text-pastel-pink text-xs font-bold uppercase tracking-wider border border-white/20"></span>
+                <h3 id="lightboxTitle" class="text-xl font-bold mt-2"></h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Liên hệ -->
+    <footer id="contact" class="bg-white border-t border-pastel-lavender/50 mt-12 relative overflow-hidden reveal">
+        <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-pastel-pink/20 to-transparent -z-10 pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-20">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+                
+                <div class="md:col-span-5 space-y-6">
+                    <h2 class="text-3xl font-bold text-heading-plum leading-tight">Cùng tạo nên những dự án <br/> sáng tạo tuyệt vời nhé!</h2>
+                    <p class="text-sm text-text-dark max-w-sm">Tôi luôn sẵn sàng cho những thử thách mới và những cơ hội hợp tác, làm việc trong môi trường thiết kế đồ họa chuyên nghiệp.</p>
+                    
+                    <ul class="space-y-4 mt-6">
+                        <li class="flex items-start gap-4 group">
+                            <div class="w-10 h-10 rounded-full bg-pastel-lavender/50 flex items-center justify-center text-heading-plum group-hover:bg-heading-plum group-hover:text-white transition-colors shrink-0 shadow-sm">
+                                <i class="ph ph-phone text-lg"></i>
+                            </div>
+                            <div class="pt-2">
+                                <a href="tel:0388601508" class="text-text-navy font-semibold hover:text-heading-plum block">0388 601 508</a>
+                                <a href="tel:0921003429" class="text-text-navy font-semibold hover:text-heading-plum block mt-1">0921 003 429</a>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-4 group">
+                            <div class="w-10 h-10 rounded-full bg-pastel-blue/50 flex items-center justify-center text-heading-blue group-hover:bg-heading-blue group-hover:text-white transition-colors shrink-0 shadow-sm">
+                                <i class="ph ph-envelope-simple text-lg"></i>
+                            </div>
+                            <a href="mailto:vialice15230@gmail.com" class="text-text-navy font-semibold hover:text-heading-blue break-all">vialice15230@gmail.com</a>
+                        </li>
+                        <li class="flex items-start gap-4 group">
+                            <div class="w-10 h-10 rounded-full bg-pastel-pink/50 flex items-center justify-center text-[#C0392B] group-hover:bg-[#C0392B] group-hover:text-white transition-colors shrink-0 shadow-sm">
+                                <i class="ph ph-map-pin text-lg"></i>
+                            </div>
+                            <span class="text-text-navy font-semibold pt-2">Phú Thọ Hòa, Tân Phú, TP. Hồ Chí Minh</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Thành Tích & Giải Thưởng -->
+                <div class="md:col-span-7 bg-bg-soft rounded-3xl p-8 md:p-10 border border-white shadow-xl relative z-10">
+                    <h3 class="text-2xl font-bold text-heading-blue flex items-center gap-3 mb-8">
+                        <i class="ph-fill ph-trophy text-3xl text-yellow-500 animate-bounce"></i> Thành Tích & Giải Thưởng
+                    </h3>
+                    
+                    <div class="relative pl-8 border-l-2 border-pastel-blue space-y-8">
+                        <div class="relative before:absolute before:-left-[39px] before:top-1 before:w-4 before:h-4 before:bg-white before:border-4 before:border-pastel-blue before:rounded-full before:shadow-md">
+                            <h4 class="font-extrabold text-text-navy text-lg">Sinh viên giỏi kỳ Fall 2025</h4>
+                            <p class="text-xs text-text-dark/60 font-semibold mt-1">23/01/2026</p>
+                        </div>
+                        <div class="relative before:absolute before:-left-[39px] before:top-1 before:w-4 before:h-4 before:bg-white before:border-4 before:border-heading-plum before:rounded-full before:shadow-md">
+                            <h4 class="font-extrabold text-text-navy text-lg">Top 10 Cuộc thi Thiết kế Đồ họa</h4>
+                            <p class="text-xs text-text-dark/60 font-semibold mt-1">28/06/2025</p>
+                        </div>
+                        <div class="relative before:absolute before:-left-[39px] before:top-1 before:w-4 before:h-4 before:bg-white before:border-4 before:border-pastel-blue before:rounded-full before:shadow-md">
+                            <h4 class="font-extrabold text-text-navy text-lg">Sinh viên giỏi kỳ Spring 2025</h4>
+                            <p class="text-xs text-text-dark/60 font-semibold mt-1">12/06/2025</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="mt-16 pt-6 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-text-dark/70 font-medium">© 2026 Đỗ Thị Tường Vi. Thiết kế ấn tượng dành riêng cho Portfolio đồ họa.</p>
+                <button onclick="triggerConfetti()" class="px-5 py-2 rounded-full bg-pastel-lavender/50 text-heading-plum text-xs font-bold hover:bg-heading-plum hover:text-white transition-all cursor-pointer shadow-sm">
+                    ✨ Bắn pháo hoa ăn mừng Portfolio
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script điều khiển hiệu ứng động & tương tác -->
+    <script>
+        // Hiệu ứng pháo hoa Confetti hoành tráng
+        function triggerConfetti() {
+            confetti({
+                particleCount: 120,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#4A235A', '#154360', '#E6E6FA', '#D4E6F1', '#FADBD8']
+            });
+        }
+
+        // Khởi tạo hiệu ứng hạt lấp lánh trên nền (Canvas)
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.6 + 0.2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX = -this.speedX;
+                if (this.y < 0 || this.y > canvas.height) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(74, 35, 90, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            const numberOfParticles = Math.floor((window.innerWidth * window.innerHeight) / 15000);
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particlesArray.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // Hiệu ứng Scroll Reveal (Xuất hiện mượt mà khi cuộn trang)
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', revealOnScroll);
+
+        // Lọc danh mục bộ sưu tập
+        function filterGallery(category) {
+            const buttons = document.querySelectorAll('.gallery-tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-heading-plum', 'text-white', 'shadow-md');
+                btn.classList.add('bg-white', 'text-text-navy', 'border', 'border-pastel-lavender');
+            });
+            event.target.classList.remove('bg-white', 'text-text-navy', 'border', 'border-pastel-lavender');
+            event.target.classList.add('bg-heading-plum', 'text-white', 'shadow-md');
+
+            const items = document.querySelectorAll('.gallery-item');
+            items.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'block';
+                    setTimeout(() => item.style.opacity = '1', 50);
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Cơ sở dữ liệu chi tiết cho 4 dự án
+        const projectData = {
+            ctrlz: {
+                title: "Dự án Phim Ngắn “CTRL+Z”",
+                role: "Storyboard Artist & Trợ lý Đạo diễn Hình ảnh",
+                date: "07/2026 – 08/2026",
+                category: "Phim Ngắn / Storyboard / Hiệu ứng hình ảnh",
+                description: `Chuyển hóa kịch bản thành storyboard và định hướng hình ảnh cho toàn bộ ekip. Xây dựng chi tiết từng góc máy, cỡ cảnh, bố cục và chuyển động máy quay theo kịch bản tâm lý. Trực tiếp tham gia quá trình quay phim, thực hiện kỹ xảo hậu kỳ, xử lý hiệu ứng hình ảnh (VFX) và hoàn thiện phần Intro/Outro đặc sắc cho phim ngắn.`,
+                mediaType: "video",
+                mediaSrc: "0824.mp4",
+                gallery: [
+                    "1692da9e-ce2a-4b38-8c81-8d66bdf22964.jpg",
+                ],
+                tools: ["Adobe Premiere", "After Effects", "Photoshop", "Storyboard Pro"]
+            },
+            animation: {
+                title: "Phim Hoạt Hình “DRAW YOUR IMAGINATION”",
+                role: "Concept Artist & Animator",
+                date: "13/05/2026 – 25/06/2026",
+                category: "Hoạt hình 2D / Concept Art",
+                description: `Nghiên cứu sản phẩm và khách hàng mục tiêu để phát triển hệ thống concept hình ảnh độc bản. Xây dựng kịch bản phân cảnh, storyboard chi tiết và thiết kế bối cảnh, tạo hình nhân vật sinh động. Trực tiếp diễn hoạt (animation), xử lý các hiệu ứng chuyển động và biên tập âm thanh, hình ảnh hoàn chỉnh cho phim hoạt hình ngắn.`,
+                mediaType: "video",
+                mediaSrc: "0618(2).mp4",
+                gallery: [
+                    "0618(2)-Cover.jpg",
+                    "{902F6E20-7727-443A-AF70-4EBAA2B4A90E}.png",
+                ],
+                tools: ["Autodesk Maya", "Adobe Illustrator", "Photoshop", "After Effects"]
+            },
+            ancoi: {
+                title: "Thương Hiệu “MỨT TẾT AN CỘI”",
+                role: "Branding & Artwork Design",
+                date: "03/11/2025 – 22/12/2025",
+                category: "Packaging Design / Brand Identity",
+                description: `Xây dựng artwork, bố cục họa tiết mang đậm hồn Tết truyền thống nhưng kết hợp đường nét hiện đại. Đóng góp ý tưởng phát triển quy chuẩn cấu trúc bao bì, thiết kế tem nhãn hũ, hộp quà và ấn phẩm đi kèm. Trực tiếp tham gia công đoạn gia công, dán decal và kiểm tra thành phẩm thực tế để đảm bảo chất lượng hiển thị chính xác khi sản xuất hàng loạt.`,
+                mediaType: "image",
+                mediaSrc: "{CE364608-CEDC-4FC5-9553-3A85A47C8B11}.png",
+                gallery: [
+                    "{763DB3A1-DBEB-464B-A3BB-4FD1099D3B9C}.png",
+                    "{4448A6C6-5CEA-4285-B5F9-B84ABF143D01}.png",
+                    "{ED212F76-3252-48E9-8EA5-EF6A097D0C3E}.png",
+                    "582043895_862513189790669_6027848561835740936_n.png",
+                    "{A5A6E5BD-D95F-4A79-81F1-6DD3894EA6B5}.png",
+                    "{BDC88FD8-FF54-4726-9309-4F41296A57CA}.png",
+                    "{C61FDCD1-ACED-4202-A815-0DB37B18957A}.png",
+                    "poster thương hiệu.png",
+                    "{647AC0A0-E0C6-4F7D-9C55-BBFE9321D06B}.png"
+                ],
+                tools: ["Adobe Illustrator", "Photoshop", "ibisPaint X"]
+            },
+            ktbakery: {
+                title: "Logo “KT BAKERY”",
+                role: "Logo Designer",
+                date: "15/04/2024 – 22/05/2024",
+                category: "Logo Design",
+                description: `Tiếp nhận yêu cầu từ khách hàng (brief), tiến hành nghiên cứu thị trường tiệm bánh thủ công địa phương. Lên ý tưởng phác thảo (sketching) và hoàn thiện Logo Thương , giúp tiệm bánh tăng trưởng doanh thu rõ rệt sau khi tái định vị thương hiệu.\
+                `,
+                mediaType: "image",
+                mediaSrc: "c746ba3b-c1df-48e5-9f51-af24bed196df.jpg",
+                gallery: [
+                    "2b767a34-212d-4c07-980f-bd5fd7709b6e.jpg",
+                    "e6b685fd-e1b8-47a6-8a22-02acf50d7fdb.jpg",
+                    "c746ba3b-c1df-48e5-9f51-af24bed196df.jpg"
+                ],
+                tools: ["ibisPaint X"]
+            }
+        };
+
+        const modal = document.getElementById('projectModal');
+        const modalContainer = document.getElementById('modalContentContainer');
+
+        function openProjectModal(projectId) {
+            const data = projectData[projectId];
+            if (!data) return;
+
+            let mediaHTML = '';
+            if (data.mediaType === 'video') {
+                mediaHTML = `
+                    <div class="w-full bg-black aspect-video rounded-2xl overflow-hidden shadow-inner mb-6">
+                        <video controls class="w-full h-full object-contain">
+                            <source src="${data.mediaSrc}" type="video/mp4">
+                            Trình duyệt của bạn không hỗ trợ thẻ video.
+                        </video>
+                    </div>
+                `;
+            } else {
+                mediaHTML = `
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden shadow-md mb-6 bg-gray-100">
+                        <img src="${data.mediaSrc}" alt="${data.title}" class="w-full h-full object-cover">
+                    </div>
+                `;
+            }
+
+            let galleryHTML = data.gallery.map(img => `
+                <div class="rounded-2xl overflow-hidden aspect-video shadow-md border border-gray-100 cursor-pointer group" onclick="openLightbox('${img}', '${data.category}', '${data.title}')">
+                    <img src="${img}" alt="Gallery item" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                </div>
+            `).join('');
+
+            let toolsHTML = data.tools.map(tool => `
+                <span class="px-3.5 py-1.5 bg-pastel-lavender/60 text-heading-plum text-xs font-bold rounded-lg border border-pastel-lavender shadow-sm">${tool}</span>
+            `).join('');
+
+            modalContainer.innerHTML = `
+                <div class="p-6 md:p-10 relative">
+                    <button onclick="closeProjectModal()" class="absolute top-6 right-6 w-10 h-10 rounded-full bg-gray-100 hover:bg-heading-plum hover:text-white text-text-dark flex items-center justify-center transition-all cursor-pointer z-10 shadow-sm">
+                        <i class="ph ph-x text-xl"></i>
+                    </button>
+
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-pastel-blue/60 text-heading-blue text-xs font-bold mb-3 shadow-sm">${data.category}</span>
+                    <h2 class="text-2xl md:text-4xl font-extrabold text-heading-plum mb-2">${data.title}</h2>
+                    
+                    <div class="flex flex-wrap items-center gap-3 text-sm text-text-navy font-semibold mb-6">
+                        <span class="flex items-center gap-1.5"><i class="ph ph-user-circle text-heading-plum text-base"></i> ${data.role}</span>
+                        <span class="text-gray-300">•</span>
+                        <span class="flex items-center gap-1.5"><i class="ph ph-calendar-blank text-heading-plum text-base"></i> ${data.date}</span>
+                    </div>
+
+                    ${mediaHTML}
+
+                    <div class="space-y-4 mb-8">
+                        <h3 class="text-lg font-bold text-text-navy border-l-4 border-heading-plum pl-3">Mô Tả & Giải Pháp Thiết Kế</h3>
+                        <p class="text-text-dark text-sm md:text-base leading-relaxed text-justify">${data.description}</p>
+                    </div>
+
+                    <div class="space-y-3 mb-8">
+                        <h4 class="text-sm font-extrabold text-text-navy uppercase tracking-wider">Công Cụ Sử Dụng</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${toolsHTML}
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h4 class="text-sm font-extrabold text-text-navy uppercase tracking-wider">Thư Viện Ảnh & Sản Phẩm Thực Tế (Nhấn để phóng to)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            ${galleryHTML}
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-gray-100 flex justify-end">
+                        <button onclick="closeProjectModal()" class="px-8 py-3 bg-gradient-to-r from-heading-plum to-heading-blue text-white text-sm font-bold rounded-xl hover:opacity-95 transition-all shadow-lg cursor-pointer">
+                            Đóng cửa sổ
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modalContainer.classList.remove('scale-95');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProjectModal() {
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modalContainer.classList.add('scale-95');
+            document.body.style.overflow = 'auto';
+            
+            const videos = modalContainer.querySelectorAll('video');
+            videos.forEach(v => v.pause());
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeProjectModal();
+            }
+        });
+
+        // Lightbox Phóng To Ảnh
+        const lightboxModal = document.getElementById('lightboxModal');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCategory = document.getElementById('lightboxCategory');
+        const lightboxTitle = document.getElementById('lightboxTitle');
+
+        function openLightbox(src, category, title) {
+            lightboxImg.src = src;
+            lightboxCategory.textContent = category;
+            lightboxTitle.textContent = title;
+            lightboxModal.classList.remove('opacity-0', 'pointer-events-none');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightboxModal.classList.add('opacity-0', 'pointer-events-none');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>
